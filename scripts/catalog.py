@@ -13,6 +13,13 @@ except ImportError:
 repo = Path(__file__).resolve().parents[1]
 
 
+def checkObjects(name, entry, *keys):
+    for key in keys:
+        value = entry.get(key)
+        if not isinstance(value, str) or not re.fullmatch("[0-9a-f]{40}", value):
+            sys.exit(f"{name} 的 {key} 需要完整的 Git 对象 ID")
+
+
 def readCatalog():
     try:
         entries = yaml.safe_load((repo / "sources-lock.yaml").read_text(encoding="utf-8"))
@@ -28,12 +35,28 @@ def readCatalog():
         mode = entry.get("mode")
         if mode not in ("local", "imported", "snapshot", "external"):
             sys.exit(f"{name} 的来源类型无效")
-        if mode in ("snapshot", "external") and not re.fullmatch("[0-9a-f]{40}", str(entry.get("commit", ""))):
-            sys.exit(f"{name} 需要锁定完整 Git 提交号")
-        if mode == "snapshot" and (entry.get("repository") != "self" or not entry.get("path")
-                                   or not re.fullmatch("[0-9a-f]{40}", str(entry.get("tree", "")))):
-            sys.exit(f"{name} 缺少原始快照路径或目录对象")
+        if mode == "imported":
+            if not str(entry.get("repository", "")).startswith("https://") or not entry.get("path"):
+                sys.exit(f"{name} 缺少上游 HTTPS 仓库或导入路径")
+            checkObjects(name, entry, "import-commit", "import-tree")
+            if "upstream-tag" in entry or "upstream-tag-commit" in entry:
+                if not entry.get("upstream-tag"):
+                    sys.exit(f"{name} 缺少上游标签")
+                checkObjects(name, entry, "upstream-tag-commit")
+            if "fork-repository" in entry or "fork-reference-commit" in entry:
+                fork = str(entry.get("fork-repository", "")).rstrip("/").removesuffix(".git")
+                upstream = entry["repository"].rstrip("/").removesuffix(".git")
+                if not fork.startswith("https://") or fork == upstream:
+                    sys.exit(f"{name} 需要与原作者仓库分开登记 Fork 的 HTTPS 地址")
+                checkObjects(name, entry, "fork-reference-commit")
+        if mode == "snapshot":
+            if entry.get("repository") != "self" or not entry.get("path"):
+                sys.exit(f"{name} 缺少本仓库的原始快照路径")
+            checkObjects(name, entry, "commit", "tree")
+            if "copy-commit" in entry:
+                checkObjects(name, entry, "copy-commit")
         if mode == "external":
+            checkObjects(name, entry, "commit")
             if not str(entry.get("repository", "")).startswith("https://") or not entry.get("entry"):
                 sys.exit(f"{name} 缺少 HTTPS 仓库或技能入口")
             path = Path(entry["entry"])

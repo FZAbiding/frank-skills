@@ -1,5 +1,6 @@
 """Compare local pinned sources and restore one into an isolated, offline HOME."""
 
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -22,6 +23,12 @@ def run(args, env=None, fail=False):
     return result.stdout.strip()
 
 
+def checkTree(commit, path, expected):
+    ref = f"{commit}:{path}"
+    actual = run(["git", "-C", repo, "rev-parse", "--verify", ref])
+    assert actual == expected, f"{ref} 的目录对象为 {actual}，登记值为 {expected}"
+
+
 for name, spec in catalog.items():
     if spec["mode"] == "external":
         base = Path(run([*command, name]))
@@ -29,8 +36,23 @@ for name, spec in catalog.items():
         assert (base / spec["entry"]).is_file()
         if "native-entry" in spec:
             assert (base / spec["native-entry"]).is_file()
+    elif spec["mode"] == "imported":
+        checkTree(spec["import-commit"], f"skills/{name}", spec["import-tree"])
     elif spec["mode"] == "snapshot":
-        assert run(["git", "-C", repo, "rev-parse", spec["commit"] + ":" + spec["path"]]) == spec["tree"]
+        checkTree(spec["commit"], spec["path"], spec["tree"])
+        if "copy-commit" in spec:
+            checkTree(spec["copy-commit"], f"skills/{name}", spec["tree"])
+
+legacy = catalog["frank-visual-explainer"]
+docs = catalog["frank-docs"]
+manifest = json.loads(run(["git", "-C", repo, "show", legacy["import-tree"] + ":.claude-plugin/plugin.json"]))
+assert manifest["repository"] == legacy["repository"].removesuffix(".git")
+assert manifest["license"] == legacy["license"] == docs["license"]
+assert "v" + manifest["version"] == legacy["upstream-tag"]
+assert legacy["fork-repository"] == "https://github.com/FZAbiding/frank-visual-explainer.git"
+assert docs["path"] == "skills/frank-visual-explainer"
+assert "copy-commit" in docs
+assert docs["tree"] == legacy["import-tree"]
 
 origin = Path(run([*command, "frank-pcb"]))
 with TemporaryDirectory(prefix="frank-offline-") as folder:
@@ -54,4 +76,4 @@ with TemporaryDirectory(prefix="frank-offline-") as folder:
     run(["git", "-C", base, "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
          "commit", "-qm", "local change"], env)
     run(check, env, fail=True)
-print("快照、外部提交、离线检出、API 签名、本地修改和版本漂移保护通过")
+print("导入来源、派生快照、外部提交、离线检出、API 签名、本地修改和版本漂移保护通过")

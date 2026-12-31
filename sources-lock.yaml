@@ -4,6 +4,14 @@ frank-visual-explainer:
   mode: imported
   repository: https://github.com/nicobailon/visual-explainer.git
   path: plugins/visual-explainer
+  # 上游标签与个人 Fork 的参考提交用于对比，均不包含完整的本地定制。
+  upstream-tag: v0.16.0
+  upstream-tag-commit: 147ecdc8c5a096f1ddd6319db8be9ee7f6ee9821
+  fork-repository: https://github.com/FZAbiding/frank-visual-explainer.git
+  fork-reference-commit: 916b21212eac7ed002d00ef5dd12695099775521
+  # 本仓库首次导入的 skills/frank-visual-explainer，含定制内容与依赖锁文件。
+  import-commit: 251d45bd06532df95945b5d297bc4c92d9f4aa06
+  import-tree: 7319224c2ef06b7c3365789892c9d3fc1dda2d19
   license: MIT
 frank-docs:
   install: project
@@ -12,6 +20,8 @@ frank-docs:
   path: skills/frank-visual-explainer
   commit: 640b62ab08bafbc7f14ae604a1eb7714dda9de36
   tree: 7319224c2ef06b7c3365789892c9d3fc1dda2d19
+  # 在本仓库原样复制到 skills/frank-docs 的提交，早于改名和独立定制。
+  copy-commit: 4b8e63e2392743ebf19a94f50eb5b53ac56e2f62
   license: MIT
 frank-cad:
   install: project

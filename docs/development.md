@@ -20,6 +20,19 @@
 3. 长说明按需放入技能内的 `references/`，模板放 `assets/`，可以稳定重复执行的操作放 `scripts/`。入口写清何时读取或运行。出现真实跨技能复用后再提取公共资源。
 4. 在 `sources-lock.yaml` 登记来源和 `install: project`，先运行 `bash scripts/validate.sh`。试用时从当前工作树执行 `bash scripts/install.sh --project ~/frank-skills-lab frank-docs`（替换为选定技能），然后执行 `bash scripts/validate.sh --installed --project ~/frank-skills-lab`。有 `skill-creator` 的环境还可以运行其 `scripts/quick_validate.py` 检查单个技能。格式检查通过后继续验证实际行为。
 
+### 登记来源
+
+在 [sources-lock.yaml](../sources-lock.yaml) 中按实际来源选择模式。所有提交和目录对象都使用完整 Git ID。
+
+| 模式 | 登记内容 |
+| --- | --- |
+| `local` | 自行编写，直接在本仓库维护 |
+| `external` | 独立依赖的仓库、锁定提交、入口和许可 |
+| `imported` | 原作者的 `repository`、`path` 和许可，以及本仓库首次保存定制版的 `import-commit` 和 `import-tree`。有标签时成对记录 `upstream-tag` 和它指向的 `upstream-tag-commit`，有个人 Fork 时另记 `fork-repository` 和 `fork-reference-commit` |
+| `snapshot` | 以 `repository: self` 标明仓库内派生，记录来源的 `path`、`commit`、`tree` 和许可。若先原样复制再修改，另记目标的 `copy-commit` |
+
+例如，先提交导入的技能，再用 `git rev-parse HEAD:skills/frank-visual-explainer` 读取该次提交的目录对象。复查历史时把 `HEAD` 换成登记的提交号。保留首次导入记录，后续定制通过 Git 历史追踪。参见[文档技能的完整示例](../README.md#来源与许可)。
+
 ## 可复用的验收场景
 
 | 场景 | 应看到的结果 |
@@ -48,4 +61,4 @@
 - `node tests/test-docs.mjs` 对比新旧 HTML，验证总结、对比表、图表、离线导航和带空格的 URI。先分别在两份文档技能目录按锁文件执行 `npm ci --ignore-scripts`，准备匹配的浏览器。
 - `python3 tests/test-review.py` 在一次性 Git 仓库调用 OCR 委托命令，检查范围选择和暂存区保护。此测试不会访问模型服务。
 - `python3 tests/test-cad.py` 在具备 OCP 和 PyYAML 的环境回读合成 STEP，使用前恢复 CAD 依赖。
-- `python3 tests/test-upstream.py` 验证本机锁定来源、离线恢复、版本漂移保护和嘉立创 API 查询。先按 README 恢复三个依赖。
+- `python3 tests/test-upstream.py` 用本仓库 Git 历史核对首次导入、来源快照和原样复制的目录对象，检查导入时的插件元数据。另验证本机外部依赖、离线恢复、版本漂移保护和嘉立创 API 查询。需要包含上述提交的本地历史，并先按 README 恢复三个依赖。

@@ -75,4 +75,13 @@ bash scripts/release.sh frank-docs --tag frank-docs/v1.0.0
 
 ## 来源与许可
 
-原文档技能基于 Nico Bailon 的 Visual Explainer 0.16.0 定制，派生版本保留 [MIT 许可](skills/frank-docs/LICENSE) 与 [Pele 许可](skills/frank-docs/kit/vendor/PELE-LICENSE)。旧目录中也保留原许可。上游自动化项目由各自的仓库维护。版本与来源记录在 [sources-lock.yaml](sources-lock.yaml)。
+`frank-visual-explainer` 基于 Nico Bailon 的 [nicobailon/visual-explainer](https://github.com/nicobailon/visual-explainer) 定制。[FZAbiding/frank-visual-explainer](https://github.com/FZAbiding/frank-visual-explainer) 是个人 Fork。`frank-docs` 直接继承本仓库保存的定制版。
+
+| 阶段 | 固定版本 | 用途 |
+| --- | --- | --- |
+| 原作者发布 | [v0.16.0 · 147ecdc](https://github.com/nicobailon/visual-explainer/tree/147ecdc8c5a096f1ddd6319db8be9ee7f6ee9821/plugins/visual-explainer) | 核对上游插件和许可 |
+| 个人 Fork 参考点 | [916b212](https://github.com/FZAbiding/frank-visual-explainer/tree/916b21212eac7ed002d00ef5dd12695099775521/plugins/visual-explainer) | 与上游共享的提交，比发布标签多两次提交，插件版本仍为 `0.16.0` |
+| 首次导入定制版 | [251d45b](https://github.com/FZAbiding/frank-skills/tree/251d45bd06532df95945b5d297bc4c92d9f4aa06/skills/frank-visual-explainer) | 保存实际使用的技能、报告模板及渲染依赖锁文件 |
+| 派生 `frank-docs` | [来源 640b62a](https://github.com/FZAbiding/frank-skills/tree/640b62ab08bafbc7f14ae604a1eb7714dda9de36/skills/frank-visual-explainer) → [原样复制 4b8e63e](https://github.com/FZAbiding/frank-skills/tree/4b8e63e2392743ebf19a94f50eb5b53ac56e2f62/skills/frank-docs) → [独立命名 c74a892](https://github.com/FZAbiding/frank-skills/commit/c74a892895d69c0892c826f684c60ab3c30bc079) | 首次导入、派生来源和原样复制三处的 Git 目录对象相同，之后分别维护 |
+
+同步时先对比原作者仓库与 Fork 参考点，再核对本仓库保留的定制内容。恢复旧版应使用本仓库快照，单凭插件版本号无法还原定制。完整提交号和目录对象见 [sources-lock.yaml](sources-lock.yaml)。两份技能均保留 [MIT 许可](skills/frank-docs/LICENSE) 与 [Pele 许可](skills/frank-docs/kit/vendor/PELE-LICENSE)。
