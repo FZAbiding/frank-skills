@@ -1,9 +1,17 @@
 ---
 name: frank-cad
-description: 处理机械零件与装配的 CAD 检查、修改、STEP 或网格转换，以及机器人模型的几何与坐标核对。适合“核对转接件孔位”“从 STEP 导出 STL”“检查 URDF 左右手装配”。单纯效果图和 PCB 电气检查另行处理。
+description: 使用 SolidWorks 或开放格式工具处理机械零件与装配的 CAD 检查、修改、STEP 或网格转换，以及机器人模型的几何与坐标核对。适合“核对转接件孔位”“从 STEP 导出 STL”“检查 URDF 左右手装配”。单纯效果图和 PCB 电气检查另行处理。
 ---
 
 # Frank 的机械设计工作流
+
+## 选择自动化后端
+
+需要 SolidWorks 自动化或开放格式建模时，复用 [solidworks-automation-skill](https://github.com/wzyn20051216/solidworks-automation-skill)。从本文件的真实目录向上两级找到技能库根目录。运行 `python3 scripts/upstream.py frank-cad` 获取锁定路径，缺失时追加 `--restore`。在输出的独立上游目录读取 SKILL.md 和 capabilities.yaml，按任务选择其中的子技能。工程输入与产物放在项目工作树或临时输出目录。
+
+1. 依据所需交付格式选择运行环境。先用 `python3 scripts/sw_preflight.py --no-install` 检查原生能力，记录结果。原生 SolidWorks 文档需要 Windows、COM 和实际软件。预检失败不宣称交付专有格式。
+2. 用户需要开放格式时可单独检查 OCCT/OCP 能力。使用上游支持的中性特征文档调用 `python3 scripts/headless_cad_writer.py --input part.cadstudio.json --out-dir output --formats step`。核查 JSON 中的 status、limitations、missingFormats 和实际文件。仅有成功退出码不能说明几何写入成功。
+3. 用独立读取路径重新打开产物，比对实体、孔位、方向和单位。按版本清单注明能力等级，试验性后端的结果需要复核。未支持的特征不得静默丢弃。仅有既存 STEP 时用适合的读入工具检查，不能当作中性特征文档输入上述写入器。
 
 ## 确认设计源和基准
 
