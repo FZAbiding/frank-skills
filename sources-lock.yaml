@@ -1,6 +1,6 @@
-# Only global entries are installed in both user-level skill directories.
+# Project skills are opt-in. Only an approved release can reach user profiles.
 frank-visual-explainer:
-  install: global
+  install: frozen
   mode: imported
   repository: https://github.com/nicobailon/visual-explainer.git
   path: plugins/visual-explainer
@@ -14,17 +14,25 @@ frank-docs:
   tree: 7319224c2ef06b7c3365789892c9d3fc1dda2d19
   license: MIT
 frank-cad:
-  install: global
-  mode: local
+  install: project
+  mode: external
+  repository: https://github.com/wzyn20051216/solidworks-automation-skill.git
+  commit: 9ba848e301e996cc64d8078df13f4ccc24416339
+  entry: SKILL.md
+  license: MIT
 frank-git:
-  install: global
+  install: project
   mode: local
 frank-pr:
-  install: global
+  install: project
   mode: local
 frank-img:
-  install: global
+  install: project
   mode: local
 frank-pcb:
-  install: global
-  mode: local
+  install: project
+  mode: external
+  repository: https://github.com/easyeda/easyeda-api-skill.git
+  commit: 1f841b5c931da104c0428385c14e9ec7c2f28b8d
+  entry: SKILL.md
+  license: MIT

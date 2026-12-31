@@ -1,4 +1,4 @@
-"""Exercise the public scripts without touching the user's skill folders."""
+"""Exercise project trials, approval, promotion and rollback with a disposable HOME."""
 
 import os
 from pathlib import Path
@@ -9,99 +9,101 @@ from tempfile import TemporaryDirectory
 
 def exercise(folder):
     home = folder / "临时 用户"
-    workspace = folder / "frank skills"
+    project = folder / "试用 项目"
+    project.mkdir()
+    work = folder / "frank skills"
     repo = Path(__file__).resolve().parents[1]
-    shutil.copytree(repo / "scripts", workspace / "scripts")
-    shutil.copytree(repo / "skills", workspace / "skills", ignore=shutil.ignore_patterns("node_modules"))
-    shutil.copy2(repo / "sources-lock.yaml", workspace)
-    codex = home / "custom-codex" / "skills"
-    agents = home / ".agents" / "skills"
-    env = dict(os.environ, HOME=str(home), CODEX_HOME=str(codex.parent))
-    skills = sorted(p for p in (workspace / "skills").glob("frank-*") if p.name != "frank-docs")
-    links = [root / item.name for root in [codex, agents] for item in skills]
+    env = dict(os.environ, HOME=str(home), CODEX_HOME=str(home / ".codex-openai-2"),
+               GIT_CONFIG_NOSYSTEM="1")
+    for name in ("scripts", "skills"):
+        shutil.copytree(repo / name, work / name, ignore=shutil.ignore_patterns("node_modules", "__pycache__"))
+    shutil.copy2(repo / "sources-lock.yaml", work)
+    name = "frank-git"
+    urls = [home / profile / "skills" / name for profile in (".codex", ".codex-openai-1", ".codex-openai-2")]
+    shared = home / ".agents/skills"
+    pilot = project / ".agents/skills"
+    link = pilot / name
+    source = work / "skills" / name
+    args = ["--project", str(project), name]
 
     def run(action, *options, success=True):
-        script = workspace / "scripts" / f"{action}.sh"
-        result = subprocess.run(["bash", str(script), *options], cwd=folder, env=env,
+        script = work / "scripts" / f"{action}.sh"
+        result = subprocess.run(["bash", script, *options], cwd=folder, env=env,
                                 capture_output=True, text=True)
         if (result.returncode == 0) != success:
             raise AssertionError(f"{action} {options}\n{result.stdout}\n{result.stderr}")
 
+    def git(*options):
+        subprocess.run(["git", *options], cwd=work, env=env, check=True, capture_output=True)
+
     run("validate")
-    run("validate", "--installed", success=False)
-    run("install", "--dry-run")
-    assert not home.exists()
-    agents.mkdir(parents=True)
-    conflict = agents / skills[-1].name
-    conflict.mkdir()
-    run("install", "--links-only", success=False)
-    assert conflict.is_dir() and not codex.exists()
-    conflict.rmdir()
-    conflict.symlink_to(folder / "absent")
-    run("install", "--links-only", success=False)
-    assert conflict.is_symlink() and not codex.exists()
-    conflict.unlink()
-
-    run("install", "--links-only")
-    run("install", "--links-only")
-    run("validate", "--installed")
-    run("uninstall", "--dry-run")
-    for link in links:
-        assert link.is_symlink() and os.readlink(link) == str(workspace / "skills" / link.name)
-    assert not (workspace / "skills" / "frank-visual-explainer" / "node_modules").exists()
-
-    # Project trials must stay isolated during both install and rollback.
-    project = folder / "project"
-    project.mkdir()
-    trial = project / ".agents" / "skills" / "frank-docs"
-    run("install", "--project", str(project), "--dry-run")
-    assert not trial.parent.exists()
-    run("install", "--project", str(home), "--links-only", success=False)
-    (project / ".agents").symlink_to(agents.parent)
-    run("install", "--project", str(project), "--links-only", success=False)
-    run("uninstall", "--project", str(project), success=False)
+    run("install", success=False)
+    run("uninstall", success=False)
+    run("install", "--project", str(project), success=False)
+    run("install", *args, "--dry-run")
+    assert not home.exists() and not pilot.exists()
+    shared.mkdir(parents=True)
+    run("install", "--project", str(home), name, success=False)
+    run("install", "--project", str(work), name, success=False)
+    (project / ".agents").symlink_to(shared.parent)
+    run("install", *args, success=False)
+    run("uninstall", *args, success=False)
     (project / ".agents").unlink()
+    link.mkdir(parents=True)
+    run("install", *args, success=False)
+    link.rmdir()
+    link.symlink_to(folder / "gone")
+    run("install", "--project", str(project), "frank-pcb", name, success=False)
+    run("uninstall", *args)
+    assert link.is_symlink() and not (pilot / "frank-pcb").is_symlink()
+    link.unlink()
     for repeat in range(2):
-        run("install", "--project", str(project), "--links-only")
+        run("install", *args)
     run("validate", "--installed", "--project", str(project))
-    assert trial.samefile(workspace / "skills" / "frank-docs")
-    assert list(trial.parent.iterdir()) == [trial]
-    assert all(not os.path.lexists(root / "frank-docs") for root in [agents, codex])
-    run("uninstall", "--project", str(project))
-    assert not trial.is_symlink()
+    assert link.samefile(source) and list(pilot.iterdir()) == [link]
+    assert not any(os.path.lexists(path) for path in urls) and not list(shared.iterdir())
+    run("uninstall", *args, "--dry-run")
+    assert link.is_symlink()
+    run("uninstall", *args)
+    assert not link.is_symlink() and source.is_dir()
+    run("validate", "--project", str(project), success=False)
+
+    git("init", "-q", "-b", "main")
+    git("config", "user.name", "Local Test")
+    git("config", "user.email", "test@example.invalid")
+    git("add", "--", "scripts", "skills", "sources-lock.yaml")
+    git("commit", "-qm", "test fixture")
+    tag = "frank-git/v1.0.0"
+    git("tag", "-a", tag, "-m", "test release")
+    release = [name, "--tag", tag]
+    run("release", name, "--tag", "main", "--approved", success=False)
+    run("release", name, "--tag", "frank-git/v1.0.0-rc.1", "--approved", success=False)
+    run("release", *release)
+    assert not any(os.path.lexists(path) for path in urls)
+    urls[-1].mkdir(parents=True)
+    run("release", *release, "--approved", success=False)
+    assert not urls[0].exists() and urls[-1].is_dir()
+    urls[-1].rmdir()
+    original = (source / "SKILL.md").read_bytes()
+    (source / "SKILL.md").write_bytes(original + b"\nsecond version\n")
+    run("release", *release, "--approved")
+    first = urls[0].resolve(strict=True)
+    assert all(p.samefile(first) for p in urls) and not first.samefile(source)
+    assert (first / "SKILL.md").read_bytes() == original
+    assert not list(shared.iterdir())
+    git("commit", "-qam", "second version")
+    git("tag", "-a", "frank-git/v1.1.0", "-m", "test upgrade")
+    run("release", name, "--tag", "frank-git/v1.1.0", "--approved")
+    assert all((p / "SKILL.md").read_bytes() == original + b"\nsecond version\n" for p in urls)
+    run("release", *release, "--approved")
+    assert all(p.samefile(first) for p in urls)
     run("validate", "--installed")
-    run("validate", "--installed", "--project", str(project), success=False)
-
-    # Replace a link with a foreign link that eventually resolves to the same source.
-    conflict.unlink()
-    conflict.symlink_to(codex / conflict.name)
-    unrelated = agents / "frank-other"
-    unrelated.write_text("keep")
+    (shared / name).symlink_to(source)
     run("validate", "--installed", success=False)
-    run("uninstall")
-    run("uninstall")
-    assert unrelated.read_text() == "keep" and conflict.is_symlink()
-    assert not any(os.path.lexists(link) for link in links if link != conflict)
-    assert all((item / "SKILL.md").is_file() for item in skills)
-
-    conflict.unlink()
-    env.pop("CODEX_HOME")
-    run("install", "--links-only")
-    assert (home / ".codex" / "skills" / skills[0].name).is_symlink()
-    run("uninstall")
-    special = home / ".codex-openai-2" / "skills"
-    special.mkdir(parents=True)
-    run("install", "--links-only")
-    assert (special / skills[0].name).is_symlink()
-    run("uninstall")
-
-    entry = skills[0] / "SKILL.md"
-    entry.write_text(entry.read_text().replace(f"name: {skills[0].name}", "name: wrong", 1))
+    (source / "SKILL.md").write_text("---\nname: wrong\ndescription: bad\n---\ntext")
     run("validate", success=False)
-    run("install", "--links-only", success=False)
-    assert not any(os.path.lexists(link) for link in links)
 
 
-with TemporaryDirectory(prefix="frank-skills-") as temp:
+with TemporaryDirectory(prefix="frank-install-") as temp:
     exercise(Path(temp))
-print("临时目录中的安装、冲突保护、校验和卸载测试通过")
+print("通过项目隔离、冲突保护、预览、三环境固定版本发布、升级和回退测试")

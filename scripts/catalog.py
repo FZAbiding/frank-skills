@@ -23,8 +23,8 @@ def readCatalog():
     for name, entry in entries.items():
         if not isinstance(name, str) or not re.fullmatch(r"frank-[a-z0-9]+(?:-[a-z0-9]+)*", name):
             sys.exit(f"无效的技能名 {name}")
-        if not isinstance(entry, dict) or entry.get("install") not in ("global", "project"):
-            sys.exit(f"{name} 须指定安装范围 global 或 project")
+        if not isinstance(entry, dict) or entry.get("install") not in ("frozen", "project"):
+            sys.exit(f"{name} 须指定安装范围 frozen 或 project")
         mode = entry.get("mode")
         if mode not in ("local", "imported", "snapshot", "external"):
             sys.exit(f"{name} 的来源类型无效")
