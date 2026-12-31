@@ -36,3 +36,12 @@ frank-pcb:
   commit: 1f841b5c931da104c0428385c14e9ec7c2f28b8d
   entry: SKILL.md
   license: MIT
+frank-code-review:
+  install: project
+  mode: external
+  repository: https://github.com/alibaba/open-code-review.git
+  commit: 1781368811e4f3f99ba2af81f01c6e144da7007b
+  entry: skills/open-code-review-delegate/SKILL.md
+  native-entry: skills/open-code-review/SKILL.md
+  cli: "@alibaba-group/open-code-review@1.15.6"
+  license: Apache-2.0
