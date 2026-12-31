@@ -18,7 +18,7 @@
 1. 找出希望触发的请求和容易混淆的相邻请求。判断已有技能能否处理。只有输入、判断或交付方式明显独立时才拆分。
 2. 新建 `skills/frank-主题/SKILL.md`，实际目录名使用小写英文字母、数字和连字符。文件开头用两行 `---` 包住 YAML，填写与目录同名的 `name`，用 `description` 写明能力及适用场景。正文只保留会影响决定和交付的步骤。
 3. 长说明按需放入技能内的 `references/`，模板放 `assets/`，可以稳定重复执行的操作放 `scripts/`。入口写清何时读取或运行。出现真实跨技能复用后再提取公共资源。
-4. 先运行 `bash scripts/validate.sh`，再执行 `bash scripts/install.sh` 和 `bash scripts/validate.sh --installed`。有 `skill-creator` 的环境还可以运行其 `scripts/quick_validate.py` 检查单个技能。格式检查通过后继续验证实际行为。
+4. 在 `sources-lock.yaml` 登记来源和 `install: project`，先运行 `bash scripts/validate.sh`。试用时从当前工作树执行 `bash scripts/install.sh --project ~/frank-skills-lab frank-docs`（替换为选定技能），然后执行 `bash scripts/validate.sh --installed --project ~/frank-skills-lab`。有 `skill-creator` 的环境还可以运行其 `scripts/quick_validate.py` 检查单个技能。格式检查通过后继续验证实际行为。
 
 ## 可复用的验收场景
 
@@ -32,3 +32,20 @@
 | 用文档模板生成示例 | 本地 HTML 可打开，图表、章节导航和窄屏目录可用 |
 
 条目是验收用例。每次验证按实际情况记录输入、结果与限制。涉及提交、合并或外部发布时，可用临时仓库或只读草稿验证判断过程。
+
+## 开发、试用与回退
+
+长期保留 main，按任务建短分支。多人或多个 agent 同时工作时，用 `git worktree add -b docs/update-navigation ../frank-navigation main` 等命令建立独立工作树。验收后按目的合并。清理工作树前先检查未提交内容和指向它的试用链接，确认提交已在 main 再删除任务分支。
+
+- **改进一个技能。** 在工作树中修改，给单个试用项目挂接该目录。使用案例、邻近请求和失败输入验收。停止试用时只解除试用项目内对应的链接。
+- **更新独立上游。** 从作者仓库找到可验证的提交，比较两个版本的接口、许可证、安装逻辑与能力差异。在分支上更新锁定值并运行恢复命令，检查新检出的目录。版本目录彼此独立，允许在同一组样件上对比。保留前一版本直到确认不再使用。
+- **形成发布候选。** 核对 `git diff main...HEAD`、提交范围与未跟踪文件，合入后按实际需要使用 `frank-docs/v0.1.0-rc.1` 这样的候选标签。标签指向整个仓库的提交，发布器只提取被选中的技能和配套文件。
+- **正式安装。** 等本人认可再创建相应的正式标签，先预览路径和提交号，再从固定标签发布。不要移动已发布的标签。需要撤销时先停用试点链接，正式版本可重新指向前一个已批准的标签。已共享的源码问题用新提交修复或撤销。
+
+## 验证命令
+
+- `python3 tests/test-install.py` 在临时用户目录验证项目隔离、未知文件保护、三环境正式发布和版本回退。
+- `node tests/test-docs.mjs` 对比新旧 HTML，验证总结、对比表、图表、离线导航和带空格的 URI。先分别在两份文档技能目录按锁文件执行 `npm ci --ignore-scripts`，准备匹配的浏览器。
+- `python3 tests/test-review.py` 在一次性 Git 仓库调用 OCR 委托命令，检查范围选择和暂存区保护。此测试不会访问模型服务。
+- `python3 tests/test-cad.py` 在具备 OCP 和 PyYAML 的环境回读合成 STEP，使用前恢复 CAD 依赖。
+- `python3 tests/test-upstream.py` 验证本机锁定来源、离线恢复、版本漂移保护和嘉立创 API 查询。先按 README 恢复三个依赖。

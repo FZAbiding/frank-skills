@@ -1,65 +1,78 @@
 # Frank Skills
 
-这里维护 Frank 的个人工作流。每个技能有独立的 `SKILL.md`，本机的两个技能目录通过软链接共用这一份源码。在独立 Git 工作树中开发，验收后合入主目录。版本来源与安装范围见 [sources-lock.yaml](sources-lock.yaml)。
+一个用于开发个人工作流的 Git 仓库。每个技能独立记录其来源、使用习惯和验证方式。**克隆、提交和拉取都不会把开发中的技能安装给其他 agent。**
 
-## 直接使用
+| 阶段 | 位置 | 怎样生效 |
+| --- | --- | --- |
+| 开发 | 本仓库的 [skills](skills/) | 修改源码、运行测试 |
+| 试用 | 独立项目下的 `.agents/skills/` | 只给选定项目链接点名的技能 |
+| 正式 | 用户目录下的固定版本快照 | 本人试用认可后，按技能和正式标签单独发布 |
 
-| 技能 | 可以这样说 |
+## 技能目录
+
+| 入口 | 基础与用途 |
 | --- | --- |
-| [frank-visual-explainer](skills/frank-visual-explainer/SKILL.md) | Frank，总结这次装配修改，做成带前后对照图的 HTML 报告。 |
-| [frank-docs](skills/frank-docs/SKILL.md) · 项目试用 | `$frank-docs` 比较两次试验，标出未覆盖的工况并给出 Orca 本地链接。 |
-| [frank-img](skills/frank-img/SKILL.md) | `$frank-img` 把产品图改成透明背景，保持接插件和线缆原样。 |
-| [frank-cad](skills/frank-cad/SKILL.md) | `$frank-cad` 比对这两版 STEP 的安装孔距，列出测量基准和差值。 |
-| [frank-pcb](skills/frank-pcb/SKILL.md) | `$frank-pcb` 对照线束表核对 J3 的针脚，标出观察方向。 |
-| [frank-git](skills/frank-git/SKILL.md) | `$frank-git` 按目的给当前改动分组，先给提交建议，保留暂存区。 |
-| [frank-pr](skills/frank-pr/SKILL.md) | `$frank-pr` 按仓库模板起草 PR，列出验证结果和还没测的部分。 |
+| [frank-docs](skills/frank-docs/SKILL.md) | 由原文档技能的已知快照派生。中文报告、对照图、技术总结与本地交付 |
+| [frank-code-review](skills/frank-code-review/SKILL.md) | [阿里 Open Code Review](https://github.com/alibaba/open-code-review) 的委托审查，核对改动、规则、调用方和覆盖范围 |
+| [frank-cad](skills/frank-cad/SKILL.md) | [SolidWorks Automation](https://github.com/wzyn20051216/solidworks-automation-skill) 的自动化后端，补充几何基准、资产来源与回读核验 |
+| [frank-pcb](skills/frank-pcb/SKILL.md) | [嘉立创 EasyEDA API](https://github.com/easyeda/easyeda-api-skill) 的离线资料和扩展签名核对，补充板级设计与交付检查 |
+| [frank-git](skills/frank-git/SKILL.md) | 开发中。工作树、提交分组和远端核实 |
+| [frank-pr](skills/frank-pr/SKILL.md) | 开发中。PR 撰写、审阅与合并 |
+| [frank-img](skills/frank-img/SKILL.md) | 开发中。图片生成与局部修改 |
+| [frank-visual-explainer](skills/frank-visual-explainer/SKILL.md) | 旧文档入口，保留已验证的定制版和原有调用方式 |
 
-文档技能沿用原名，兼容既有的 `$frank-visual-explainer` 约定。本机 Codex 的技能列表将它显示为 `visual-explainer:frank-visual-explainer`。新入口 `frank-docs` 从当前定制版的 Git 快照派生，保留模板、许可证和渲染工具。普通安装不会向全局目录添加它。
+## 在独立项目中试用
 
-## 在新机器上安装
-
-从仓库根目录运行。系统需要 Bash、支持软链接的文件系统、Python 3.9+ 和 PyYAML。恢复文档技能的浏览器检查依赖还需要 Node.js 18+ 和 npm。
+以下命令从本仓库根目录执行。需要 Git、Bash、支持软链接的文件系统、Python 3.9+ 和 PyYAML。按实际任务准备外部工具。
 
 ```bash
-bash scripts/install.sh
-bash scripts/validate.sh --installed
+mkdir -p ~/frank-skills-lab
+bash scripts/validate.sh
+bash scripts/install.sh --project ~/frank-skills-lab frank-docs
+bash scripts/validate.sh --installed --project ~/frank-skills-lab
 ```
 
-- 缺少 PyYAML 时，在可用的 Python 环境运行 `python3 -m pip install PyYAML`。
-- 安装器使用 `$CODEX_HOME/skills` 和 `~/.agents/skills`。未设置 `CODEX_HOME` 时优先沿用已有的 `~/.codex-openai-2/skills`，否则使用 `~/.codex/skills`。两个入口均直接指向本仓库。
-- 安装前检查所有同名入口。发现其他目录、文件、间接链接或失效的外部链接会停止，保留原内容。先核实归属和备份，再处理冲突。安装器不会修改全局 `AGENTS.md` 或 Codex 配置。
-- 首次安装时，文档技能目录没有 `node_modules` 才会执行 `npm ci`。离线时可用 `bash scripts/install.sh --links-only`，稍后重跑正常安装即可。安装器不会下载浏览器。
-- 如果没有可用的 Chrome 或匹配的 Chromium，可在仓库根目录运行 `skills/frank-visual-explainer/node_modules/.bin/playwright-core install chromium-headless-shell`。锁文件复现原有的 HTML 检查依赖。视频、PPTX 与 MCP 等可选工具另有依赖，见各自的说明。
-
-## 单项目试用 frank-docs
-
-在独立检出目录或待试用的项目里创建一个本地入口。下面的命令只影响当前项目。也可以把 `"$PWD"` 换成另一个已存在的项目路径，注意不要把指向本机的软链接提交到该项目。
+在试用目录里开启新会话，输入「`$frank-docs` 请把本次测试结果整理成图文报告」。普通的 Frank 总结继续沿用原文档入口。试用链接指向选定工作树，便于迭代。安装前可加 `--dry-run` 预览。卸载同一个入口时从同一份工作树执行下列命令。
 
 ```bash
-bash scripts/install.sh --project "$PWD"
-bash scripts/validate.sh --installed --project "$PWD"
+bash scripts/uninstall.sh --project ~/frank-skills-lab frank-docs
 ```
 
-在试点目录开启 Codex 会话并点名 `$frank-docs`。一般的 Frank 总结继续用原入口。撤回时从同一份技能库运行 `bash scripts/uninstall.sh --project "$PWD"`。该操作只解除项目内指向本工作树的链接。
+- 文档技能的 npm 依赖由各自的锁文件恢复，需要 Node.js 18+ 和 npm。离线时可加 `--links-only`。浏览器检查需要本机的 Chrome 或匹配的 Chromium，后者可通过 `skills/frank-docs/node_modules/.bin/playwright-core install chromium-headless-shell` 准备。
+- 选择试用目录时避免日常工程、用户主目录和源码根目录。只要某个 agent 在试用项目里工作，它就可能发现这里的技能。不要将本机绝对软链接提交给其他项目。
+- 试用脚本不写全局配置，不会替换其他同名目录或链接。对本机已安装的旧文档技能，继续沿用其固定版本。
 
-## 日常维护
+## 复用上游
 
-| 操作 | 命令 |
+[sources-lock.yaml](sources-lock.yaml) 指定完整 Git 提交。外部仓库保存在 `~/.local/share/frank-skills/sources/<技能名>/<提交号>/`，与用户常用的工程分离。恢复命令在本机缺失时才取回，输出对应路径。也可以加 `--from /path/to/local-repo` 使用已有的本机仓库。
+
+```bash
+python3 scripts/upstream.py frank-code-review --restore
+python3 scripts/upstream.py frank-cad --restore
+python3 scripts/upstream.py frank-pcb --restore
+bash scripts/install.sh --project ~/frank-skills-lab frank-code-review frank-cad frank-pcb
+```
+
+| 场景 | 如何验证 |
 | --- | --- |
-| 检查技能目录、文件头和正文 | `bash scripts/validate.sh` |
-| 预览新增链接 | `bash scripts/install.sh --dry-run` |
-| 安装新技能或补齐链接 | `bash scripts/install.sh` |
-| 核对所有已安装入口 | `bash scripts/validate.sh --installed` |
-| 测试安装与卸载，不触碰真实入口 | `python3 tests/test-install.py` |
-| 预览卸载 | `bash scripts/uninstall.sh --dry-run` |
-| 解除本仓库的直接链接 | `bash scripts/uninstall.sh` |
+| 审查代码 | 需要 Git 2.41+ 和 OCR CLI。可用 `npm install -g @alibaba-group/open-code-review@1.15.6`。在目标仓库执行本技能的 `scripts/scope.py` 读取审查范围及规则，实际分析由当前 agent 完成。原生模式另需模型配置 |
+| CAD | 开放格式使用上游的 `requirements-occt.txt` 对应环境。测试例会写入两份临时 STEP，回读孔径和孔距。原生 SolidWorks 操作另需 Windows 和对应的 COM 环境 |
+| PCB | 在本仓库执行 `python3 skills/frank-pcb/scripts/lookup.py PCB_Net.getAllNets` 查询 API 签名。操作客户端另需 Run API Gateway |
 
-编辑已有技能后，文件变化会直接反映到两个入口。新增技能后重新运行安装脚本。若当前会话仍显示旧的技能列表，打开新会话核对。移动仓库前先从旧路径卸载，移动后再安装。卸载保留源码、依赖和其他技能。
+原始技能和个人规则独立维护。阿里上游在 `skills/open-code-review` 和 `skills/open-code-review-delegate` 提供两个入口。嘉立创上游入口为根目录的 `SKILL.md`，名称为 `easyeda-api`。Frank 版本可以按锁文件读取这些资料，不需要把它们发布到三个用户环境。
 
-需要把一次纠正变成长期习惯时，参见[开发与验收指南](docs/development.md)。本库的维护约定在 [AGENTS.md](AGENTS.md)。
+## 正式发布
 
-## 来源与备份
+只有本人明确认可某一技能的具体版本后才发布。测试通过、合并 main、推送 GitHub、创建候选标签均不会触发正式安装。以下预览示例要求相应正式标签已经存在。
 
-文档技能来自本机启用的定制版，基于 Nico Bailon 的 Visual Explainer 0.16.0。保留 [MIT 许可](skills/frank-visual-explainer/LICENSE) 和 [Pele 许可](skills/frank-visual-explainer/kit/vendor/PELE-LICENSE)。更新上游时，核对本地报告路径、Orca 链接、中文模板和版本标注等定制项。
+```bash
+bash scripts/release.sh frank-docs --tag frank-docs/v1.0.0
+```
 
-首次迁移在原机的 `~/.local/share/frank-skills/backups/` 下保留了带时间戳的目录。其中 `frank-visual-explainer/` 为迁移前的完整目录，`agents-link` 保存了原入口的链接。普通安装与卸载不读取或改写这份备份。
+预览不写入任何入口。获得认可后再在同一条命令末尾加 `--approved`。脚本按标签解析提交，提取单项技能和辅助脚本，保存在 `~/.local/share/frank-skills/releases/`。三个入口分别位于 `~/.codex/skills`、`~/.codex-openai-1/skills`、`~/.codex-openai-2/skills`。共享目录中的同名入口会阻止切换。回退使用同一技能上一份已批准的正式标签。
+
+详细流程见[开发与验收指南](docs/development.md)和[仓库维护约定](AGENTS.md)。
+
+## 来源与许可
+
+原文档技能基于 Nico Bailon 的 Visual Explainer 0.16.0 定制，派生版本保留 [MIT 许可](skills/frank-docs/LICENSE) 与 [Pele 许可](skills/frank-docs/kit/vendor/PELE-LICENSE)。旧目录中也保留原许可。上游自动化项目由各自的仓库维护。版本与来源记录在 [sources-lock.yaml](sources-lock.yaml)。
