@@ -1,9 +1,17 @@
 ---
 name: frank-pcb
-description: 检查或修改原理图、PCB 布局布线、封装、接口引脚和制板装配资料。适合“核对连接器是否镜像”“检查原理图与 PCB 一致性”“复核 Gerber 和贴片坐标”。适用于有板级设计资料的任务。
+description: 使用嘉立创 EDA 专业版（EasyEDA Pro）查 API、核对扩展实现，检查或修改原理图、PCB 布局布线、封装、接口引脚和制板装配资料。适合“核对连接器是否镜像”“检查原理图与 PCB 一致性”“复核 Gerber 和贴片坐标”。适用于有板级设计资料的任务。
 ---
 
 # Frank 的 PCB 工作流
+
+## 嘉立创 EDA 专业版
+
+以 [EasyEDA 官方 API 技能](https://github.com/easyeda/easyeda-api-skill) 为扩展开发和接口核对的依据。原入口为 `easyeda-api`。本技能真实目录的上两级是 Frank 技能库根目录。进入该根目录运行 `python3 scripts/upstream.py frank-pcb`，缺少时追加 `--restore`。进入输出的上游目录，先读 SKILL.md，再按任务查看 references 下的索引、类、接口和枚举。保持上游工作树干净。
+
+- 从本技能目录执行 `python3 scripts/lookup.py PCB_Net.getAllNets` 可查完整签名与来源行。查询当前文档可用 `DMT_SelectControl.getCurrentDocumentInfo`，查询 DRC 结果可查 `PCB_Drc.getDrcResult`。按固定版本的说明处理异步返回、空值、单位、当前文档类型和预览接口限制。查不到时核对索引，避免猜测方法名。
+- API 文档查询、扩展代码审阅可离线完成。操作实际工程需要客户端与可用的 Run API Gateway，使用前核对当前文档与板号。只请求检查时保留原设计。需要修改时记录改动及验证范围，重新读取目标对象，复查影响区域。
+- 没有现场连接时交付可核查的接口、代码或静态证据，明确列出未执行的 DRC、导出或编辑动作。工程源码格式另有资料，API 手册不包含完整格式规范。
 
 ## 对齐版本和视角
 
