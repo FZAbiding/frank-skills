@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN" data-register="paper">
+<head>
+  <title>示例实验报告</title>
+  <link rel="stylesheet" href="kit.css" data-ve-kit>
+  <style>
+    :root[data-register="paper"] {
+      color-scheme: light;
+      --bg: #f3f5f3;
+      --surface: #fbfcfa;
+      --text: #172925;
+      --text-dim: #425e55;
+      --accent: #0e5b50;
+      --accent-dim: #dcece4;
+      --border: #c5d4cc;
+      --border-bright: #7f958b;
+      --node-top: var(--surface);
+      --stage: none;
+      --font-body: "Noto Sans CJK SC", "Microsoft YaHei", "Atkinson Hyperlegible Next", sans-serif;
+      --font-display: var(--font-body);
+      --display-weight: 700;
+    }
+    body.report-layout { display: grid; grid-template-columns: 248px minmax(0, 1fr); }
+    .report-rail {
+      position: sticky;
+      top: 0;
+      align-self: start;
+      height: 100dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-inline-end: 1px solid var(--border);
+      padding: 24px 16px;
+    }
+    .report-name { color: var(--accent); font-weight: 700; margin: 0 0 16px; }
+    .report-menu > summary { display: none; }
+    .report-group { border-block-start: 1px solid var(--border); margin: 0; padding: 8px 0; background: none; }
+    .report-group > summary { cursor: pointer; padding: 4px; font-weight: 700; }
+    .report-group .report-group { margin-inline-start: 14px; }
+    .report-toc a {
+      font: inherit;
+      color: var(--text-dim);
+      display: block;
+      padding: 4px 8px;
+      border-radius: 4px;
+      text-decoration: none;
+      white-space: normal;
+    }
+    .report-toc a:hover { color: var(--accent); }
+    .report-toc a[aria-current] { color: var(--accent); background: var(--accent-dim); }
+    .report-toc summary a { display: inline; }
+    .report-toc .report-group > a { margin-inline-start: 24px; }
+    .report-layout main { width: 100%; max-width: 79rem; padding: clamp(20px, 4vw, 48px); }
+    .report-layout h1 { max-width: none; }
+    .report-layout main [id] { scroll-margin-top: 16px; }
+    .report-layout figure { background: var(--surface); margin-top: 16px; padding: 16px; }
+    @media (max-width: 760px) {
+      body.report-layout { display: block; }
+      .report-rail { position: static; height: auto; border-inline-end: 0; border-block-end: 1px solid var(--border); padding: 12px 16px; }
+      .report-name { margin: 0 0 4px; }
+      .report-menu > summary { display: list-item; cursor: pointer; color: var(--accent); }
+    }
+    @media print {
+      body.report-layout { display: block; }
+      .report-rail { display: none; }
+    }
+  </style>
+</head>
+<body class="report-layout">
+  <aside class="report-rail">
+    <p class="report-name">示例实验报告</p>
+    <details class="report-menu" open>
+      <summary>目录</summary>
+      <nav class="report-toc" aria-label="报告目录">
+        <details class="report-group" open>
+          <summary><a href="#results" aria-current="location">实验结果</a></summary>
+          <details class="report-group" open>
+            <summary><a href="#comparison">方案对照</a></summary>
+            <a href="#observations">观测记录</a>
+          </details>
+        </details>
+        <details class="report-group" open>
+          <summary><a href="#reproduction">复现方法</a></summary>
+          <a href="#inputs">输入与条件</a>
+        </details>
+      </nav>
+    </details>
+  </aside>
+  <main>
+    <header>
+      <h1>示例实验报告</h1>
+      <p class="lead">在这组示例数据中，调整后的方案用时从 12 秒降到 8 秒。</p>
+    </header>
+    <section id="results">
+      <h2>实验结果</h2>
+      <h3 id="comparison">方案对照</h3>
+      <figure>
+        <ve-bars unit="秒" max="12" label="基线用时 12 秒，调整后用时 8 秒"><ve-bar value="12">基线</ve-bar><ve-bar value="8" hot>调整后</ve-bar></ve-bars>
+        <figcaption>调整后的方案少用 4 秒。</figcaption>
+      </figure>
+      <h4 id="observations">观测记录</h4>
+      <p>两次示例测量使用同一输入与同一起止条件。</p>
+    </section>
+    <section id="reproduction">
+      <h2>复现方法</h2>
+      <h3 id="inputs">输入与条件</h3>
+      <p>两组均从任务开始计时，到任务完成时停止。</p>
+    </section>
+  </main>
+  <script>
+    const reportMenu = document.querySelector('.report-menu');
+    const narrow = matchMedia('(max-width: 760px)');
+    const resizeMenu = () => { reportMenu.open = !narrow.matches; };
+    resizeMenu();
+    narrow.addEventListener('change', resizeMenu);
+    reportMenu.addEventListener('click', (event) => {
+      if (narrow.matches && event.target.closest('a')) reportMenu.open = false;
+    });
+    const reportLinks = [...reportMenu.querySelectorAll('a')];
+    const selectCurrentHeading = () => {
+      const current = reportLinks.find((link) => link.hash === location.hash) ?? reportLinks[0];
+      for (const link of reportLinks) {
+        link.removeAttribute('aria-current');
+      }
+      current.setAttribute('aria-current', 'location');
+      let group = current.closest('.report-group');
+      while (group) {
+        group.open = true;
+        group = group.parentElement.closest('.report-group');
+      }
+    };
+    selectCurrentHeading();
+    addEventListener('hashchange', selectCurrentHeading);
+  </script>
+</body>
+</html>
