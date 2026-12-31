@@ -13,10 +13,11 @@ def exercise(folder):
     repo = Path(__file__).resolve().parents[1]
     shutil.copytree(repo / "scripts", workspace / "scripts")
     shutil.copytree(repo / "skills", workspace / "skills", ignore=shutil.ignore_patterns("node_modules"))
+    shutil.copy2(repo / "sources-lock.yaml", workspace)
     codex = home / "custom-codex" / "skills"
     agents = home / ".agents" / "skills"
     env = dict(os.environ, HOME=str(home), CODEX_HOME=str(codex.parent))
-    skills = sorted((workspace / "skills").glob("frank-*"))
+    skills = sorted(p for p in (workspace / "skills").glob("frank-*") if p.name != "frank-docs")
     links = [root / item.name for root in [codex, agents] for item in skills]
 
     def run(action, *options, success=True):
@@ -48,6 +49,28 @@ def exercise(folder):
     for link in links:
         assert link.is_symlink() and os.readlink(link) == str(workspace / "skills" / link.name)
     assert not (workspace / "skills" / "frank-visual-explainer" / "node_modules").exists()
+
+    # Project trials must stay isolated during both install and rollback.
+    project = folder / "project"
+    project.mkdir()
+    trial = project / ".agents" / "skills" / "frank-docs"
+    run("install", "--project", str(project), "--dry-run")
+    assert not trial.parent.exists()
+    run("install", "--project", str(home), "--links-only", success=False)
+    (project / ".agents").symlink_to(agents.parent)
+    run("install", "--project", str(project), "--links-only", success=False)
+    run("uninstall", "--project", str(project), success=False)
+    (project / ".agents").unlink()
+    for repeat in range(2):
+        run("install", "--project", str(project), "--links-only")
+    run("validate", "--installed", "--project", str(project))
+    assert trial.samefile(workspace / "skills" / "frank-docs")
+    assert list(trial.parent.iterdir()) == [trial]
+    assert all(not os.path.lexists(root / "frank-docs") for root in [agents, codex])
+    run("uninstall", "--project", str(project))
+    assert not trial.is_symlink()
+    run("validate", "--installed")
+    run("validate", "--installed", "--project", str(project), success=False)
 
     # Replace a link with a foreign link that eventually resolves to the same source.
     conflict.unlink()

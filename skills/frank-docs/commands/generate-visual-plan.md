@@ -3,7 +3,7 @@ name: generate-visual-plan
 description: Generate an interactive visual implementation plan the reader can answer in place
 ---
 
-Load the frank-visual-explainer skill and make a visual implementation plan for: $@
+Load the frank-docs skill and make a visual implementation plan for: $@
 
 Follow `references/plans.md`.
 

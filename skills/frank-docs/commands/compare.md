@@ -3,7 +3,7 @@ name: compare
 description: Compare two or more options side by side, recommend one, and let the reader pick in the page
 ---
 
-Load the frank-visual-explainer skill and make a comparison of: $@
+Load the frank-docs skill and make a comparison of: $@
 
 `$@` is the options or the question. If it names no options, find the real ones in the code or the conversation.
 

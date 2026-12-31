@@ -7,26 +7,31 @@ import re
 import subprocess
 import sys
 
+from catalog import readCatalog, repo, yaml
 
-sources = Path(__file__).resolve().parents[1] / "skills"
+
+sources = repo / "skills"
 
 
-def destinations():
+def destinations(project):
     home = Path.home()
     configured = os.environ.get("CODEX_HOME")
     codex = Path(configured).expanduser() if configured else home / ".codex"
     if not configured and (home / ".codex-openai-2" / "skills").is_dir():
         codex = home / ".codex-openai-2"
     roots = [(codex / "skills").resolve(), (home / ".agents" / "skills").resolve()]
-    return list(dict.fromkeys(roots))
+    if project is None:
+        return list(dict.fromkeys(roots))
+
+    project = project.expanduser().resolve(strict=True)
+    target = project / ".agents" / "skills"
+    if (not project.is_dir() or project == home.resolve() or target.resolve() != target
+            or target in roots):
+        sys.exit(f"试用目录必须是独立的项目目录，不能复用用户级入口 {target}")
+    return [target]
 
 
 def validatedSkills():
-    try:
-        import yaml
-    except ImportError:
-        sys.exit("需要 PyYAML。请在当前 Python 环境运行 python3 -m pip install PyYAML")
-
     skills = sorted(p for p in sources.iterdir() if p.is_dir() and not p.name.startswith("."))
     if not skills:
         sys.exit(f"没有找到技能目录 {sources}")
@@ -51,7 +56,11 @@ def validatedSkills():
             sys.exit(f"description 无效 {entry}")
         if "[TODO:" in content:
             sys.exit(f"存在未完成的模板 {entry}")
-    return skills
+    catalog = readCatalog()
+    missing = set(catalog) ^ {skill.name for skill in skills}
+    if missing:
+        sys.exit("技能目录和 sources-lock.yaml 不一致 " + ", ".join(sorted(missing)))
+    return skills, catalog
 
 
 def managed(link):
@@ -74,13 +83,14 @@ def install(skills, roots, args):
     if conflicts:
         sys.exit("以下同名入口已存在，未修改任何链接\n" + "\n".join(conflicts))
 
-    visual = sources / "frank-visual-explainer"
-    modules = visual / "node_modules"
-    if not args.linksOnly and visual in skills and not os.path.lexists(modules):
-        print("按锁文件恢复文档技能的 Playwright 依赖", flush=True)
-        if not args.dryRun:
-            subprocess.run(["npm", "ci", "--ignore-scripts", "--no-audit", "--no-fund"],
-                           cwd=visual, check=True)
+    for skill in skills:
+        if args.linksOnly or not (skill / "package-lock.json").is_file():
+            continue
+        if not os.path.lexists(skill / "node_modules"):
+            print(f"按锁文件恢复 {skill.name} 的 npm 依赖", flush=True)
+            if not args.dryRun:
+                subprocess.run(["npm", "ci", "--ignore-scripts", "--no-audit", "--no-fund"],
+                               cwd=skill, check=True)
     if args.dryRun:
         for link in missing:
             print(f"计划创建 {link} -> {sources / link.name}")
@@ -122,26 +132,36 @@ def main():
     add = commands.add_parser("install")
     remove = commands.add_parser("uninstall")
     check = commands.add_parser("validate")
+    for command in [add, remove, check]:
+        command.add_argument("--project", type=Path, metavar="DIR",
+                             help="只处理指定项目的 .agents/skills 试用入口")
     for command in [add, remove]:
         command.add_argument("--dry-run", action="store_true", dest="dryRun", help="仅预览")
     add.add_argument("--links-only", action="store_true", dest="linksOnly", help="跳过 npm 依赖恢复")
     check.add_argument("--installed", action="store_true", help="一并检查已安装的直接链接")
     args = parser.parse_args()
-    roots = destinations()
+    roots = destinations(args.project)
     if args.action == "uninstall":
         uninstall(roots, args.dryRun)
         return
-    skills = validatedSkills()
+    allSkills, catalog = validatedSkills()
+    scope = "project" if args.project is not None else "global"
+    skills = [skill for skill in allSkills if catalog[skill.name]["install"] == scope]
     if args.action == "install":
         install(skills, roots, args)
         return
-    for skill in skills:
-        print(f"通过 {skill.name}")
+    for skill in allSkills:
+        print(f"通过 {skill.name} ({catalog[skill.name]['install']})")
     if args.installed:
         links = [root / skill.name for root in roots for skill in skills]
         invalid = [str(link) for link in links if not managed(link)]
         if invalid:
             sys.exit("以下入口未直接链接到本仓库\n" + "\n".join(invalid))
+        if scope == "global":
+            leaked = [str(root / skill.name) for root in roots for skill in allSkills
+                      if skill not in skills and os.path.lexists(root / skill.name)]
+            if leaked:
+                sys.exit("试用技能出现在全局目录，请核查来源\n" + "\n".join(leaked))
         print(f"已核对 {len(links)} 个直接链接")
 
 

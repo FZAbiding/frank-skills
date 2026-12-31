@@ -3,7 +3,7 @@ name: diff-review
 description: Generate a visual diff review for code changes, with each fix to accept or leave in the page
 ---
 
-Load the frank-visual-explainer skill and make a visual diff review.
+Load the frank-docs skill and make a visual diff review.
 
 Scope: read `$@` as a branch, commit, range, PR, or `HEAD`. If it is empty, compare the working tree with `main`/`master`.
 

@@ -3,7 +3,7 @@ name: project-recap
 description: Generate a visual project recap for context switching
 ---
 
-Load the frank-visual-explainer skill and make a visual project recap for someone who is coming back to the project.
+Load the frank-docs skill and make a visual project recap for someone who is coming back to the project.
 
 `$@` can set the time window (for example `2w`).
 

@@ -1,19 +1,20 @@
 # Frank Skills
 
-这里维护 Frank 的个人工作流。每个技能有独立的 `SKILL.md`，本机的两个技能目录通过软链接共用这一份源码。日常只需编辑 [skills](skills/) 下的文件。
+这里维护 Frank 的个人工作流。每个技能有独立的 `SKILL.md`，本机的两个技能目录通过软链接共用这一份源码。在独立 Git 工作树中开发，验收后合入主目录。版本来源与安装范围见 [sources-lock.yaml](sources-lock.yaml)。
 
 ## 直接使用
 
 | 技能 | 可以这样说 |
 | --- | --- |
 | [frank-visual-explainer](skills/frank-visual-explainer/SKILL.md) | Frank，总结这次装配修改，做成带前后对照图的 HTML 报告。 |
+| [frank-docs](skills/frank-docs/SKILL.md) · 项目试用 | `$frank-docs` 比较两次试验，标出未覆盖的工况并给出 Orca 本地链接。 |
 | [frank-img](skills/frank-img/SKILL.md) | `$frank-img` 把产品图改成透明背景，保持接插件和线缆原样。 |
 | [frank-cad](skills/frank-cad/SKILL.md) | `$frank-cad` 比对这两版 STEP 的安装孔距，列出测量基准和差值。 |
 | [frank-pcb](skills/frank-pcb/SKILL.md) | `$frank-pcb` 对照线束表核对 J3 的针脚，标出观察方向。 |
 | [frank-git](skills/frank-git/SKILL.md) | `$frank-git` 按目的给当前改动分组，先给提交建议，保留暂存区。 |
 | [frank-pr](skills/frank-pr/SKILL.md) | `$frank-pr` 按仓库模板起草 PR，列出验证结果和还没测的部分。 |
 
-文档技能沿用原名，兼容既有的 `$frank-visual-explainer` 约定。本机 Codex 的技能列表将它显示为 `visual-explainer:frank-visual-explainer`。其余五项是首版工作流，实际执行仍需要相应的输入文件、工具和权限。
+文档技能沿用原名，兼容既有的 `$frank-visual-explainer` 约定。本机 Codex 的技能列表将它显示为 `visual-explainer:frank-visual-explainer`。新入口 `frank-docs` 从当前定制版的 Git 快照派生，保留模板、许可证和渲染工具。普通安装不会向全局目录添加它。
 
 ## 在新机器上安装
 
@@ -29,6 +30,17 @@ bash scripts/validate.sh --installed
 - 安装前检查所有同名入口。发现其他目录、文件、间接链接或失效的外部链接会停止，保留原内容。先核实归属和备份，再处理冲突。安装器不会修改全局 `AGENTS.md` 或 Codex 配置。
 - 首次安装时，文档技能目录没有 `node_modules` 才会执行 `npm ci`。离线时可用 `bash scripts/install.sh --links-only`，稍后重跑正常安装即可。安装器不会下载浏览器。
 - 如果没有可用的 Chrome 或匹配的 Chromium，可在仓库根目录运行 `skills/frank-visual-explainer/node_modules/.bin/playwright-core install chromium-headless-shell`。锁文件复现原有的 HTML 检查依赖。视频、PPTX 与 MCP 等可选工具另有依赖，见各自的说明。
+
+## 单项目试用 frank-docs
+
+在独立检出目录或待试用的项目里创建一个本地入口。下面的命令只影响当前项目。也可以把 `"$PWD"` 换成另一个已存在的项目路径，注意不要把指向本机的软链接提交到该项目。
+
+```bash
+bash scripts/install.sh --project "$PWD"
+bash scripts/validate.sh --installed --project "$PWD"
+```
+
+在试点目录开启 Codex 会话并点名 `$frank-docs`。一般的 Frank 总结继续用原入口。撤回时从同一份技能库运行 `bash scripts/uninstall.sh --project "$PWD"`。该操作只解除项目内指向本工作树的链接。
 
 ## 日常维护
 

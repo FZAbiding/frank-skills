@@ -1,17 +1,17 @@
 ---
-name: frank-visual-explainer
-description: Use for requests like “frank，总结文档”, “frank 总结”, and “用 frank 写报告”. Turn work into HTML summary documents, research reports, plans, long comparisons, and technical explainers with clickable Orca terminal links. Also supports requested diagrams, slide decks, and animated explainers. Keep short answers in chat and honor an explicitly requested format.
+name: frank-docs
+description: Frank 文档试用版。在试点项目中用户点名 frank-docs 时，用它撰写或重做技术报告、工作总结、方案和图文对比，沿用本地 HTML、中文目录和 Orca 双链接交付。一般的 Frank 总结请求继续沿用已有入口。
 license: MIT
 metadata:
   author: nicobailon
   version: "0.16.0"
 ---
 
-# Frank Visual Explainer
+# Frank Docs
 
 ## Choose the deliverable
 
-Treat `frank` followed or accompanied by a request to summarize, document, or report on work as an invocation of this skill. Summarize the requested document or work using the available evidence. Use HTML by default for illustrated reports, research, plans, and longer comparisons, and when the user asks Frank for a summary document. Honor the requested format and answer short questions in chat.
+Use this workflow for a request that names `frank-docs` or a project that has chosen this skill for the task. Respect the existing default for a generic Frank summary during the pilot. Summarize the requested document or work using the available evidence. Use HTML by default for illustrated reports, research, plans, and longer comparisons, and when the user asks Frank for a summary document. Honor the requested format and answer short questions in chat.
 
 Choose the layout from `references/style-guide.md`. For longer reports with several sections, start from `templates/report.src.html` and adapt its compact left navigation and light green-gray style to the material. Follow the project's existing design when the report belongs to an established site. Lead with the conclusion, result, or usable demonstration. Keep enough prose to explain findings, evidence, and trade-offs. Use motion when it clarifies a process, a replay, or a change of state.
 
@@ -34,6 +34,13 @@ In the final response, follow a brief summary when useful with two consecutive l
 [打开《机器人试验报告》](</path/to/worktree/reports/robot trials.html>)\
 <file:///path/to/worktree/reports/robot%20trials.html>
 ```
+
+## Frank 的交付习惯
+
+- 先交代结论与证据。用中文功能名称说明部件，用原始路径、零件号和链接定位。分开标注设计值、试验值与待验证的判断。
+- 有对比数据时先核对单位、同一输入、基准、版本与时间范围。图表写明比较条件，资料不足时说明缺口。
+- 技术总结给出复现入口和未覆盖范围。不同仓库里的同号 PR、提交、软件版本要分别标明项目。
+- 导出 PDF 时优先保留桌面布局，选择适配方向的常规纸张，展开阅读需要的内容。“方便手机预览”仍按这套规则处理，除非明确要求手机版、长页或摘要。
 
 ## Show, don't tell
 

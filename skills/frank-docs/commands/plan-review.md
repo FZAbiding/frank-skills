@@ -3,7 +3,7 @@ name: plan-review
 description: Compare an implementation plan against the current codebase, with each fix to accept or reject in the page
 ---
 
-Load the frank-visual-explainer skill and make a visual plan review.
+Load the frank-docs skill and make a visual plan review.
 
 Input: `$@` is a plan path or plan text. If it is empty, ask for the plan.
 

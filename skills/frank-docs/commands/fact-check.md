@@ -3,7 +3,7 @@ name: fact-check
 description: Verify a generated document against actual code and git history
 ---
 
-Load the frank-visual-explainer skill and fact-check the document at `$@`. With no path, look for the newest rendered HTML report in the current worktree's established report directory or its `reports/` directory. Exclude `.src.html` source files.
+Load the frank-docs skill and fact-check the document at `$@`. With no path, look for the newest rendered HTML report in the current worktree's established report directory or its `reports/` directory. Exclude `.src.html` source files.
 
 1. Extract every claim that you can verify: paths, names, behavior, data flow, APIs, commands, dependencies, tests, numbers, and git history. Skip opinions.
 2. Check each claim against the source or `git show`. Mark it verified, corrected, unsupported, or unverifiable.

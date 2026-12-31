@@ -14,3 +14,9 @@ __pycache__/
 auth.json
 /playwright-report/
 /test-results/
+
+# Project-local trial links (keep any other project skills visible to Git)
+/.agents/skills/frank-docs
+
+# Local reports may contain paths and project-specific evidence.
+/reports/

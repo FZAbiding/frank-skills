@@ -1,5 +1,5 @@
 {
-  "name": "frank-visual-explainer",
+  "name": "frank-docs",
   "private": true,
   "dependencies": {
     "playwright-core": "1.51.1"

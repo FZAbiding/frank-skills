@@ -1,0 +1,30 @@
+# Only global entries are installed in both user-level skill directories.
+frank-visual-explainer:
+  install: global
+  mode: imported
+  repository: https://github.com/nicobailon/visual-explainer.git
+  path: plugins/visual-explainer
+  license: MIT
+frank-docs:
+  install: project
+  mode: snapshot
+  repository: self
+  path: skills/frank-visual-explainer
+  commit: 640b62ab08bafbc7f14ae604a1eb7714dda9de36
+  tree: 7319224c2ef06b7c3365789892c9d3fc1dda2d19
+  license: MIT
+frank-cad:
+  install: global
+  mode: local
+frank-git:
+  install: global
+  mode: local
+frank-pr:
+  install: global
+  mode: local
+frank-img:
+  install: global
+  mode: local
+frank-pcb:
+  install: global
+  mode: local
